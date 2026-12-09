@@ -647,3 +647,11 @@ body.drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .meb-part-identity__mark { animation: none; }
 }
+
+/* Book pages (lesson) */
+.book-pages-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem}
+.book-page-card{display:block;border:1px solid var(--line);border-radius:.85rem;overflow:hidden;background:var(--paper-2);text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.book-page-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.book-page-card img{display:block;width:100%;height:auto;background:#fff}
+.book-page-cap{display:block;padding:.45rem .6rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--ink-soft);border-top:1px solid var(--line);background:var(--surface)}
+@media (max-width:640px){.book-pages-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}

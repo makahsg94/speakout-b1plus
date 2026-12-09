@@ -676,6 +676,39 @@ function grammarSection(l) {
   </div>`;
 }
 
+
+function lessonPageImages(lesson){
+  const raw = String(lesson?.pages || '').replace(/[–—]/g,'-');
+  const m = raw.match(/(\d+)\s*-\s*(\d+)/);
+  if(!m){
+    const single = raw.match(/(\d+)/);
+    if(!single) return [];
+    const printed = +single[1];
+    const pdf = printed - 1; // B1+: printed page -> image index
+    return [{printed, pdf, src:'book/pages/p'+String(pdf).padStart(3,'0')+'.jpg'}];
+  }
+  const start=+m[1], end=+m[2];
+  const out=[];
+  for(let printed=start; printed<=end; printed++){
+    const pdf = printed - 1; // B1+: printed page -> image index
+    const name = 'p' + String(pdf).padStart(3,'0') + '.jpg';
+    out.push({printed, pdf, src:'book/pages/' + name});
+  }
+  return out;
+}
+function bookPagesBlock(lesson){
+  const imgs = lessonPageImages(lesson);
+  if(!imgs.length) return '';
+  const cards = imgs.map(function(im){
+    return '<a class="book-page-card" href="'+esc(im.src)+'" target="_blank" rel="noopener" aria-label="Open book page '+im.printed+'">'
+      + '<img loading="lazy" src="'+esc(im.src)+'" alt="Book page '+im.printed+'" onerror="this.closest(\'a\').style.display=\'none\'">'
+      + '<span class="book-page-cap">Page '+im.printed+'</span></a>';
+  }).join('');
+  return '<section id="sec-pages" class="meb-card" style="margin-top:1rem">'
+    + '<div class="lesson-sec-head" style="margin-bottom:.75rem"><div class="lesson-sec-badge" style="background:#475569;color:#fff">BK</div><div><div class="meb-kicker">FROM THE BOOK</div><h2 class="meb-title" style="font-size:1.55rem;margin:0">Book pages</h2></div></div>'
+    + '<p class="meb-muted" style="margin:.1rem 0 .9rem;font-size:.84rem">صفحات الكتاب الخاصة بهذا الدرس — اضغط على أي صفحة لفتحها بحجم كامل.</p>'
+    + '<div class="book-pages-grid">'+cards+'</div></section>';
+}
 function lessonPage(n, key) {
   const u = unitData(n);
   const l = (u.lessons || []).find(x => x.id === key);
@@ -721,6 +754,8 @@ function lessonPage(n, key) {
     <div class="meb-section" id="speaking"><h2>Speaking & Writing</h2>
       <ul style="font-size:.88rem;line-height:1.9;padding-left:1.2rem">${[...(l.speaking || []), ...(l.writing || [])].map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     </div>
+    ${bookPagesBlock(l)}
+
     <div class="meb-card" style="margin-top:2rem"><div class="meb-kicker">Ready to finish this chapter?</div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
         <button class="meb-btn" data-action="mark-done" data-lesson="${esc(l.id)}">${done ? '✓ تم إكمال الدرس' : 'Mark complete'}</button>
